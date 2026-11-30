@@ -2,7 +2,7 @@
 
 A small social network web app built with ASP.NET Core MVC. Users can register, log in, publish posts with images, react to other people's posts, subscribe to profiles and keep a list of saved posts.
 
-It is a learning project, made for use by me, my family and close friends.
+It is a learning project.
 
 ## Features
 
@@ -16,13 +16,25 @@ It is a learning project, made for use by me, my family and close friends.
   - Save a post to your favorites.
   - Make your own post private or public, and delete your own post.
   - Report a post. A post with 5 or more reports is hidden from everyone.
+- **Hashtags**
+  - Write `#hashtags` in a post. They are found automatically (any language).
+  - The "Popular Hashtags" box on the home page shows the 5 most used, with their number of posts.
+  - Click a hashtag, in the box or inside a post, to see all posts that use it.
+- **Search**
+  - The search box in the header finds accounts (by name or username) and hashtags.
+  - Start with `#` to search only hashtags (`#kyiv`) or with `@` to search only accounts (`@nick`).
+  - You can subscribe or unsubscribe to an account straight from the results.
 - **Subscriptions**
   - The "Recommended Profiles" box on the home page shows the 3 newest users.
   - Subscribe or unsubscribe with one click, without reloading the page.
+- **Profile picture**
+  - Upload your own picture (JPG, PNG, GIF or WebP, up to 2 MB). It shows in the header, on your posts and comments, and in the Recommended Profiles box.
 - **Pages**
   - **Home**: all posts you are allowed to see, newest first.
   - **Subscriptions**: posts from the profiles you subscribed to.
   - **Saved**: posts you added to favorites.
+  - **Profile** (`/profile/username`): another user's picture, name, username, subscribers, subscriptions and posts, with a Subscribe button. Names and usernames are links in posts, comments, search results and the Recommended Profiles box.
+  - **My Account**: your picture, name, username, number of subscribers and subscriptions, a box to create a post, and all your own posts below.
 
 ## Tech stack
 
@@ -46,10 +58,14 @@ SocialNetwork.sln
 Main pieces:
 
 - `Controllers/HomeController.cs`: home feed, posts, likes, favorites, reports, subscriptions, Saved and Subscriptions pages.
-- `Controllers/AccountController.cs`: register, login, logout.
+- `Controllers/SearchController.cs`: the search results page.
+- `Controllers/ProfileController.cs`: public profile pages of other users.
+- `Controllers/AccountController.cs`: register, login, logout, the My Account page and profile picture upload.
 - `ViewComponents/RecommendedProfilesViewComponent.cs`: the recommended profiles box.
+- `ViewComponents/PopularHashtagsViewComponent.cs`: the popular hashtags box.
 - `SocialNetwork.Data/Services/PostService.cs`: all post queries and post actions.
-- `SocialNetwork.Data/Helpers/DbInitializer.cs`: seeds a sample user into an empty database.
+- `SocialNetwork.Data/Helpers/DbInitializer.cs`: seeds a sample user into an empty database and links hashtags of older posts.
+- `SocialNetwork.Data/Helpers/HashtagParser.cs`: finds `#hashtags` in post text.
 
 ## Getting started
 
@@ -103,14 +119,16 @@ dotnet test
 ## Where files are stored
 
 - **Post images** are saved on disk in `SocialNetwork/wwwroot/images/uploaded/` under a random file name. The database only stores the path in `Post.ImageUrl`.
-- **Profile pictures** are not uploaded yet. `User.ProfilePictureUrl` is a text field, and users without one see the default `wwwroot/images/user.png`.
+- **Profile pictures** are saved on disk in `SocialNetwork/wwwroot/images/profiles/` under a random file name, and the path is stored in `User.ProfilePictureUrl`. When a user uploads a new picture, the old one is deleted. Users without a picture see the default `wwwroot/images/user.png`.
 
-If you deploy the app, copy the `uploaded` folder together with the database, otherwise old posts will point to missing images.
+If you deploy the app, copy the `uploaded` and `profiles` folders together with the database, otherwise old posts and profile pictures will point to missing files.
 
 ## Known limitations
 
-- There is no profile picture upload and no profile page.
-- The search box, notifications, "My Account" menu item and "Trends for you" box are placeholders and do nothing yet.
+- A profile picture is not cropped, it is only shown centered in a square.
+- The notifications icon is a placeholder and does nothing yet.
 - No password reset and no email confirmation.
 - "Newest users" is based on the order of registration (the user id), because users have no creation date.
+- Hashtags are clickable in post text, but not in comments.
+- Hashtags are only read when a post is created. Posts cannot be edited yet.
 - The Home feed shows all posts to everyone who is logged in. It is not limited to subscriptions (that is what the Subscriptions page is for).
